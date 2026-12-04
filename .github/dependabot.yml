@@ -12,15 +12,21 @@ updates:
     # a compromised new version
     cooldown:
       default-days: 7
-      # Exclude our own repos from cooldown
-      # https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference#cooldown-
+      # Exclude our own repos from cooldown (match org.group:xyz and org.group.subgroup:xyz)
       exclude:
         - "org.jboss.da:*"
-        - "org.jboss.pnc*:*"        # match org.jboss.pnc:xyz and org.jboss.pnc.group:xyz
+        - "org.jboss.pnc*:*"
+        - "org.commonjava*:*"
     # quarkus-bom versions are inlined (not via a property) in each quarkus module so
     # Dependabot can distinguish them. Prevent it crossing a major version boundary.
     ignore:
       - dependency-name: "io.quarkus.platform:quarkus-bom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "io.quarkus.platform:quarkus-maven-plugin"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "io.quarkus:quarkus-bom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "io.quarkus:quarkus-maven-plugin"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: "github-actions" # Also update Github actions
     directory: "/"
@@ -31,5 +37,10 @@ updates:
     # a compromised new version
     cooldown:
       default-days: 7
+      # Exclude our own shared actions repo from cooldown
       exclude:
         - "project-ncl/shared-github-actions/*"
+    groups:
+      shared-github-actions:
+        patterns:
+          - "project-ncl/shared-github-actions/*"
