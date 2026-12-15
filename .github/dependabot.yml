@@ -17,8 +17,44 @@ updates:
         - "org.jboss.da:*"
         - "org.jboss.pnc*:*"
         - "org.commonjava*:*"
-    # quarkus-bom versions are inlined (not via a property) in each quarkus module so
-    # Dependabot can distinguish them. Prevent it crossing a major version boundary.
+    # The quarkus3 and quarkus4 test modules both declare quarkus-bom. Dependabot treats
+    # them as ONE dependency (and discovers both modules from "/"), so it would write the
+    # same version into both. They are handled by the dedicated entries below instead.
+    ignore:
+      - dependency-name: "io.quarkus.platform:quarkus-bom"
+      - dependency-name: "io.quarkus.platform:quarkus-maven-plugin"
+      - dependency-name: "io.quarkus:quarkus-bom"
+      - dependency-name: "io.quarkus:quarkus-maven-plugin"
+  # Quarkus 3 test module: stay on 3.x
+  - package-ecosystem: "maven"
+    directory: "/tests/quarkus3"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    # Only Quarkus here; everything else is handled by the "/" entry
+    allow:
+      - dependency-name: "io.quarkus.platform:*"
+      - dependency-name: "io.quarkus:*"
+    ignore:
+      - dependency-name: "io.quarkus.platform:quarkus-bom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "io.quarkus.platform:quarkus-maven-plugin"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "io.quarkus:quarkus-bom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "io.quarkus:quarkus-maven-plugin"
+        update-types: ["version-update:semver-major"]
+  # Quarkus 4 test module: stay on 4.x (never fall back to 3.x)
+  - package-ecosystem: "maven"
+    directory: "/tests/quarkus4"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    allow:
+      - dependency-name: "io.quarkus.platform:*"
+      - dependency-name: "io.quarkus:*"
     ignore:
       - dependency-name: "io.quarkus.platform:quarkus-bom"
         update-types: ["version-update:semver-major"]
