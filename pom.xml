@@ -77,7 +77,7 @@
     <jdk.min.version>11</jdk.min.version>
 
     <slf4j.version>2.0.20</slf4j.version>
-    <otel.version>1.68.0-alpha</otel.version>
+    <otel.version>1.69.0-alpha</otel.version>
 
     <tagNameFormat>v@{project.version}</tagNameFormat>
   </properties>
