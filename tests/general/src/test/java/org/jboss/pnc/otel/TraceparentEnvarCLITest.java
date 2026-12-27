@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import java.util.List;
 
 import org.jboss.pnc.otel.fixture.TestSpanExporter;
+import org.jboss.pnc.otel.internal.EnvarExtractingPropagator;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,6 +30,8 @@ import org.junit.jupiter.api.TestInfo;
 import io.opentelemetry.api.GlobalOpenTelemetry;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.TraceState;
+import io.opentelemetry.context.Context;
+import io.opentelemetry.context.ContextKey;
 import io.opentelemetry.sdk.trace.data.SpanData;
 import io.opentelemetry.sdk.trace.export.SimpleSpanProcessor;
 import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
@@ -60,6 +63,20 @@ public class TraceparentEnvarCLITest {
     public void otelTeardown() {
         OTelCLIHelper.stopOTel();
         GlobalOpenTelemetry.resetForTest();
+    }
+
+    @Test
+    public void reuseEnvironmentParentWithTheCallersContext() {
+        // The environment variables were set only during startOTel in otelSetup.
+        ContextKey<String> key = ContextKey.named("caller");
+        Context caller = Context.root().with(key, "second extraction");
+        Context extracted = EnvarExtractingPropagator.getInstance().extract(caller, null, null);
+
+        Span parent = Span.fromContext(extracted);
+        assertEquals(TRACE_ID, parent.getSpanContext().getTraceId());
+        assertEquals(SPAN_ID, parent.getSpanContext().getSpanId());
+        assertEquals("t61rcWkgMzE", parent.getSpanContext().getTraceState().get("congo"));
+        assertEquals("second extraction", extracted.get(key));
     }
 
     @Test

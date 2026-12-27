@@ -8,7 +8,8 @@ This is a specialized OpenTelemetry trace context propagator for command-line ap
 * `SPAN_ID`
 
 If the value of those environment variables refer to a `file://` or `http://` URL then that will be automatically 
-resolved to read the value of the referenced variable.
+resolved to read the value of the referenced variable. The propagator reuses the first valid parent span context for
+the rest of the CLI process, so subsequent extractions do not read those files or URLs again.
 
 If your CLI tools call other services, it can be very important to consume this context so you can propagate the trace to those other services.
 
