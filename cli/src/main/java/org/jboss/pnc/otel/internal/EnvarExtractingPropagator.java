@@ -67,6 +67,8 @@ public class EnvarExtractingPropagator
 
     private static final EnvarExtractingPropagator INSTANCE = new EnvarExtractingPropagator();
 
+    private SpanContext cachedParent;
+
     private EnvarExtractingPropagator() {
     }
 
@@ -123,7 +125,7 @@ public class EnvarExtractingPropagator
             context = Context.root();
         }
 
-        SpanContext spanContext = extractFromEnvars();
+        SpanContext spanContext = getEnvironmentParent();
         if (!spanContext.isValid()) {
             return context;
         }
@@ -131,14 +133,21 @@ public class EnvarExtractingPropagator
         return context.with(Span.wrap(spanContext));
     }
 
+    // Cache only the remote parent, since each caller supplies its own Context.
+    private synchronized SpanContext getEnvironmentParent() {
+        if (cachedParent == null || !cachedParent.isValid()) {
+            cachedParent = extractFromEnvars();
+        }
+        return cachedParent;
+    }
+
     /**
      * Read the system environment variables looking for the trace context. If found, return the SpanContext built from
      * those variables.
      *
-     * @param <C> The instance type; disregarded here
      * @return The {@link SpanContext} or {@link SpanContext#getInvalid()} one if no environment variables are found.
      */
-    private static <C> SpanContext extractFromEnvars() {
+    private static SpanContext extractFromEnvars() {
         Map<String, String> envMap = System.getenv();
 
         SpanContext contextFromParent = null;
